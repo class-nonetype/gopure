@@ -1,0 +1,19 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/database/migrations
+    queries: internal/database/queries
+    gen:
+      go:
+        package: store
+        out: internal/store
+        sql_package: pgx/v5
+        # que una lista vacía salga como [] en el json y no como null
+        emit_empty_slices: true
+        # las columnas que aceptan null salen como punteros (*string) en vez de tipos raros de pgx
+        emit_pointers_for_null_types: true
+        overrides:
+          - db_type: uuid
+            go_type: "github.com/google/uuid.UUID"
+          - db_type: timestamptz
+            go_type: time.Time
